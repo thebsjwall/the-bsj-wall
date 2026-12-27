@@ -139,6 +139,7 @@ main {
 
 .approve { background: #e5f5eb; color: #237443; }
 .reject { background: #fce9e9; color: #b83232; }
+.remove { background: #fce9e9; color: #b83232; }
 
 .empty {
   background: white;
@@ -329,31 +330,73 @@ async function loadPosts(status) {
     date.textContent = new Date(post.created_at).toLocaleString();
 
     card.append(category, content, date);
+if (status === "pending" || status === "approved") {
+  const actions = document.createElement("div");
+  actions.className = "actions";
 
-    if (status === "pending") {
-      const actions = document.createElement("div");
-      actions.className = "actions";
+  if (status === "pending") {
+    const approve = document.createElement("button");
+    approve.className = "approve";
+    approve.textContent = "Approve";
+    approve.addEventListener("click", () =>
+      reviewPost(post.id, "approved", "pending")
+    );
 
-      const approve = document.createElement("button");
-      approve.className = "approve";
-      approve.textContent = "Approve";
-      approve.addEventListener("click", () => reviewPost(post.id, "approved"));
+    const reject = document.createElement("button");
+    reject.className = "reject";
+    reject.textContent = "Reject";
+    reject.addEventListener("click", () =>
+      reviewPost(post.id, "rejected", "pending")
+    );
 
-      const reject = document.createElement("button");
-      reject.className = "reject";
-      reject.textContent = "Reject";
-      reject.addEventListener("click", () => reviewPost(post.id, "rejected"));
+    actions.append(approve, reject);
+  }
 
-      actions.append(approve, reject);
-      card.appendChild(actions);
+  if (status === "approved") {
+    const remove = document.createElement("button");
+    remove.className = "remove";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+      if (confirm("Remove this post from the public wall?")) {
+        reviewPost(post.id, "rejected", "approved");
+      }
+    });
+
+    actions.appendChild(remove);
+  }
+
+  card.appendChild(actions);
+}
     }
 
     postsContainer.appendChild(card);
   });
 }
 
-async function reviewPost(id, newStatus) {
+async function reviewPost(id, newStatus, expectedStatus = "pending") {
   const { error } = await supabaseClient
+    .from("submissions")
+    .update({
+      status: newStatus,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq("id", id)
+    .eq("status", expectedStatus);
+
+  if (error) {
+    dashboardMessage.textContent =
+      "Could not update this submission. Please try again.";
+    console.error(error);
+    return;
+  }
+
+  dashboardMessage.textContent =
+    newStatus === "rejected"
+      ? "Submission removed from the public wall!"
+      : "Submission successfully approved!";
+
+  await loadPosts(currentStatus);
+}  const { error } = await supabaseClient
     .from("submissions")
     .update({
       status: newStatus,
