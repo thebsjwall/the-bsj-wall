@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -278,6 +278,7 @@ document.getElementById("loginForm")
   }
 });
 
+
 async function loadPosts(status) {
   currentStatus = status;
   postsContainer.textContent = "Loading submissions...";
@@ -339,16 +340,16 @@ async function loadPosts(status) {
         const approve = document.createElement("button");
         approve.className = "approve";
         approve.textContent = "Approve";
-        approve.addEventListener("click", () =>
-          reviewPost(post.id, "approved", "pending")
-        );
+        approve.addEventListener("click", () => {
+          reviewPost(post.id, "approved", "pending");
+        });
 
         const reject = document.createElement("button");
         reject.className = "reject";
         reject.textContent = "Reject";
-        reject.addEventListener("click", () =>
-          reviewPost(post.id, "rejected", "pending")
-        );
+        reject.addEventListener("click", () => {
+          reviewPost(post.id, "rejected", "pending");
+        });
 
         actions.append(approve, reject);
       }
@@ -363,13 +364,13 @@ async function loadPosts(status) {
           }
         });
 
-    actions.appendChild(remove);
-  }
+        actions.appendChild(remove);
+      }
 
-   card.appendChild(actions);
-}
+      card.appendChild(actions);
+    }
 
-postsContainer.appendChild(card);
+    postsContainer.appendChild(card);
   });
 }
 
@@ -428,3 +429,4 @@ startApp();
 
 </body>
 </html>
+```
