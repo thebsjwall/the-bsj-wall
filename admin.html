@@ -365,11 +365,10 @@ if (status === "pending" || status === "approved") {
     actions.appendChild(remove);
   }
 
-  card.appendChild(actions);
+   card.appendChild(actions);
 }
-    }
 
-    postsContainer.appendChild(card);
+postsContainer.appendChild(card);
   });
 }
 
@@ -396,27 +395,7 @@ async function reviewPost(id, newStatus, expectedStatus = "pending") {
       : "Submission successfully approved!";
 
   await loadPosts(currentStatus);
-}  const { error } = await supabaseClient
-    .from("submissions")
-    .update({
-      status: newStatus,
-      reviewed_at: new Date().toISOString()
-    })
-    .eq("id", id)
-    .eq("status", "pending");
 
-  if (error) {
-    dashboardMessage.textContent =
-      "Could not update this submission. Please try again.";
-    console.error(error);
-    return;
-  }
-
-  dashboardMessage.textContent =
-    "Submission successfully " + newStatus + "!";
-
-  await loadPosts(currentStatus);
-}
 
 document.querySelectorAll(".tabs button").forEach(button => {
   button.addEventListener("click", () => {
