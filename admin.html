@@ -330,37 +330,48 @@ async function loadPosts(status) {
     date.textContent = new Date(post.created_at).toLocaleString();
 
     card.append(category, content, date);
-if (status === "pending" || status === "approved") {
-  const actions = document.createElement("div");
-  actions.className = "actions";
 
-  if (status === "pending") {
-    const approve = document.createElement("button");
-    approve.className = "approve";
-    approve.textContent = "Approve";
-    approve.addEventListener("click", () =>
-      reviewPost(post.id, "approved", "pending")
-    );
+    if (status === "pending" || status === "approved") {
+      const actions = document.createElement("div");
+      actions.className = "actions";
 
-    const reject = document.createElement("button");
-    reject.className = "reject";
-    reject.textContent = "Reject";
-    reject.addEventListener("click", () =>
-      reviewPost(post.id, "rejected", "pending")
-    );
+      if (status === "pending") {
+        const approve = document.createElement("button");
+        approve.className = "approve";
+        approve.textContent = "Approve";
+        approve.addEventListener("click", () =>
+          reviewPost(post.id, "approved", "pending")
+        );
 
-    actions.append(approve, reject);
-  }
+        const reject = document.createElement("button");
+        reject.className = "reject";
+        reject.textContent = "Reject";
+        reject.addEventListener("click", () =>
+          reviewPost(post.id, "rejected", "pending")
+        );
 
-  if (status === "approved") {
-    const remove = document.createElement("button");
-    remove.className = "remove";
-    remove.textContent = "Remove";
-    remove.addEventListener("click", () => {
-      if (confirm("Remove this post from the public wall?")) {
-        reviewPost(post.id, "rejected", "approved");
+        actions.append(approve, reject);
       }
-    });
+
+      if (status === "approved") {
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+          if (confirm("Remove this post from the public wall?")) {
+            reviewPost(post.id, "rejected", "approved");
+          }
+        });
+
+        actions.appendChild(remove);
+      }
+
+      card.appendChild(actions);
+    }
+
+    postsContainer.appendChild(card);
+  });
+}
 
     actions.appendChild(remove);
   }
