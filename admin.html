@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE BSJ WALL | Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f3f5f9;
+  color: #172640;
+  font-family: Arial, sans-serif;
+}
+
+button, input { font: inherit; }
+
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.login-box {
+  background: white;
+  width: 100%;
+  max-width: 400px;
+  padding: 40px;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+}
+
+.primary {
+  background: #172640;
+  color: white;
+}
+
+.login-box .primary { width: 100%; margin-top: 15px; }
+
+#message { font-size: 14px; line-height: 1.5; }
+
+.dashboard { display: none; }
+
+header {
+  background: #101d35;
+  color: white;
+  padding: 22px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+header h1 { font-size: 21px; margin: 0; }
+
+header button {
+  background: white;
+  color: #172640;
+}
+
+main {
+  max-width: 1050px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 25px 0;
+}
+
+.tabs button {
+  background: white;
+  color: #172640;
+  border: 1px solid #dce3ed;
+}
+
+.tabs button.active {
+  background: #172640;
+  color: white;
+}
+
+.post {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 15px;
+  border: 1px solid #e7ebf1;
+}
+
+.post-category {
+  color: #66809f;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.post-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  margin: 15px 0;
+}
+
+.post-date {
+  color: #8996a8;
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.approve { background: #e5f5eb; color: #237443; }
+.reject { background: #fce9e9; color: #b83232; }
+
+.empty {
+  background: white;
+  padding: 35px;
+  text-align: center;
+  border-radius: 12px;
+  color: #78869a;
+}
+
+@media (max-width: 500px) {
+  header { padding: 18px; }
+  header h1 { font-size: 17px; }
+  .post { padding: 17px; }
+}
+</style>
+</head>
+
+<body>
+
+<section class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <h1>THE BSJ WALL</h1>
+    <p>Admin Portal</p>
+
+    <form id="loginForm">
+      <input id="email" type="email"
+        placeholder="Admin Email" required>
+
+      <input id="password" type="password"
+        placeholder="Password" required>
+
+      <button class="primary" type="submit" id="loginButton">
+        Sign In
+      </button>
+    </form>
+
+    <p id="message"></p>
+  </div>
+</section>
+
+<section class="dashboard" id="dashboard">
+
+  <header>
+    <h1>THE BSJ WALL · ADMIN</h1>
+    <button id="logoutButton">Log Out</button>
+  </header>
+
+  <main>
+    <h2>Admin Dashboard</h2>
+    <p>Manage and review community submissions.</p>
+
+    <div class="tabs">
+      <button class="active" data-status="pending">Pending</button>
+      <button data-status="approved">Approved</button>
+      <button data-status="rejected">Rejected</button>
+    </div>
+
+    <p id="dashboardMessage"></p>
+    <div id="posts"></div>
+  </main>
+</section>
+
+<script>
+const SUPABASE_URL = "https://bixqojyzviynupfwuekc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KEfxZqc1_URO_k9Ynl__yg_7ynQu6xM";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginScreen = document.getElementById("loginScreen");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const postsContainer = document.getElementById("posts");
+const dashboardMessage = document.getElementById("dashboardMessage");
+
+let currentStatus = "pending";
+
+function showLogin(text) {
+  loginScreen.style.display = "flex";
+  dashboard.style.display = "none";
+  message.textContent = text || "";
+}
+
+function showDashboard() {
+  loginScreen.style.display = "none";
+  dashboard.style.display = "block";
+}
+
+async function verifyAdmin(user) {
+  const { data, error } = await supabaseClient
+    .from("wall_admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    await supabaseClient.auth.signOut();
+    showLogin("Access denied. Admin permission required.");
+    return false;
+  }
+
+  showDashboard();
+  await loadPosts(currentStatus);
+  return true;
+}
+
+document.getElementById("loginForm")
+.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const button = document.getElementById("loginButton");
+  button.disabled = true;
+  message.textContent = "Checking login...";
+
+  try {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await supabaseClient.auth
+      .signInWithPassword({ email, password });
+
+    if (error) {
+      message.textContent = "Login failed. Please check your details.";
+      return;
+    }
+
+    await verifyAdmin(data.user);
+
+  } catch (error) {
+    message.textContent = "Something went wrong. Please try again.";
+    console.error(error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function loadPosts(status) {
+  currentStatus = status;
+  postsContainer.textContent = "Loading submissions...";
+  dashboardMessage.textContent = "";
+
+  document.querySelectorAll(".tabs button").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.status === status
+    );
+  });
+
+  const { data, error } = await supabaseClient
+    .from("submissions")
+    .select("id, category, message, status, created_at")
+    .eq("status", status)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    postsContainer.textContent = "Could not load submissions.";
+    console.error(error);
+    return;
+  }
+
+  postsContainer.replaceChildren();
+
+  if (!data || data.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No submissions in this section yet.";
+    postsContainer.appendChild(empty);
+    return;
+  }
+
+  data.forEach(post => {
+    const card = document.createElement("article");
+    card.className = "post";
+
+    const category = document.createElement("div");
+    category.className = "post-category";
+    category.textContent = post.category;
+
+    const content = document.createElement("p");
+    content.className = "post-message";
+    content.textContent = post.message;
+
+    const date = document.createElement("div");
+    date.className = "post-date";
+    date.textContent = new Date(post.created_at).toLocaleString();
+
+    card.append(category, content, date);
+
+    if (status === "pending") {
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const approve = document.createElement("button");
+      approve.className = "approve";
+      approve.textContent = "Approve";
+      approve.addEventListener("click", () => reviewPost(post.id, "approved"));
+
+      const reject = document.createElement("button");
+      reject.className = "reject";
+      reject.textContent = "Reject";
+      reject.addEventListener("click", () => reviewPost(post.id, "rejected"));
+
+      actions.append(approve, reject);
+      card.appendChild(actions);
+    }
+
+    postsContainer.appendChild(card);
+  });
+}
+
+async function reviewPost(id, newStatus) {
+  const { error } = await supabaseClient
+    .from("submissions")
+    .update({
+      status: newStatus,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq("id", id)
+    .eq("status", "pending");
+
+  if (error) {
+    dashboardMessage.textContent =
+      "Could not update this submission. Please try again.";
+    console.error(error);
+    return;
+  }
+
+  dashboardMessage.textContent =
+    "Submission successfully " + newStatus + "!";
+
+  await loadPosts(currentStatus);
+}
+
+document.querySelectorAll(".tabs button").forEach(button => {
+  button.addEventListener("click", () => {
+    loadPosts(button.dataset.status);
+  });
+});
+
+document.getElementById("logoutButton")
+.addEventListener("click", async () => {
+  await supabaseClient.auth.signOut();
+  showLogin("You have logged out.");
+});
+
+async function startApp() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    showLogin("Could not check your session. Please sign in again.");
+    return;
+  }
+
+  if (data.session) {
+    await verifyAdmin(data.session.user);
+  }
+}
+
+startApp();
+</script>
+
+</body>
+</html>

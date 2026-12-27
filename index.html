@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>THE BSJ WALL</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #172B49;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        /* NAVIGATION */
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 28px 8%;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+
+        nav span {
+            font-size: 19px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        nav a:hover {
+            color: #E7B94E;
+        }
+
+        /* HERO SECTION */
+
+        .hero {
+            text-align: center;
+            padding: 110px 20px 100px;
+        }
+
+        .house-colours {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+
+        .house-colours span {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 7vw, 68px);
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            color: #DCE4F0;
+            font-size: 17px;
+            line-height: 1.7;
+        }
+
+        .hero .intro {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #AEBED2;
+        }
+
+        .main-button {
+            display: inline-block;
+            margin-top: 35px;
+            padding: 15px 28px;
+            background-color: white;
+            color: #172B49;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .main-button:hover {
+            background-color: #E7B94E;
+        }
+
+        /* GENERAL SECTIONS */
+
+        section {
+            padding: 75px 8%;
+        }
+
+        .section-heading {
+            margin-bottom: 35px;
+        }
+
+        .section-heading h2 {
+            font-size: 28px;
+            letter-spacing: 2px;
+        }
+
+        .section-heading p {
+            color: #AEBED2;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        /* WALL */
+
+        #wall {
+            background-color: #F4F6FA;
+            color: #172B49;
+        }
+
+        .post-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .post {
+            background-color: white;
+            padding: 25px;
+            min-height: 190px;
+            border-radius: 5px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .post-category {
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #6380A5;
+            margin-bottom: 18px;
+        }
+
+        .post p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .post small {
+            display: block;
+            margin-top: 22px;
+            color: #8996A8;
+            font-size: 11px;
+        }
+
+        /* SUBMIT */
+
+        #submit {
+            text-align: center;
+        }
+
+        .submit-box {
+            max-width: 600px;
+            margin: auto;
+            text-align: left;
+        }
+
+        .submit-box label {
+            display: block;
+            margin: 22px 0 9px;
+            font-size: 13px;
+        }
+
+        .submit-box select,
+        .submit-box textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #50627D;
+            border-radius: 4px;
+            background-color: #203957;
+            color: white;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        .submit-box textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .submit-box button {
+            margin-top: 20px;
+            padding: 15px 28px;
+            border: none;
+            border-radius: 4px;
+            background-color: white;
+            color: #172B49;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+
+        .submit-box button:hover {
+            background-color: #E7B94E;
+        }
+
+        .notice {
+            color: #AEBED2;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            color: #AEBED2;
+            font-size: 11px;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 700px) {
+            nav {
+                padding: 22px 5%;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            nav a {
+                margin: 0 8px;
+                font-size: 10px;
+            }
+
+            .hero {
+                padding: 85px 18px;
+            }
+
+            section {
+                padding: 60px 6%;
+            }
+
+            .post-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <nav>
+        <span>THE BSJ WALL.</span>
+
+        <div>
+            <a href="#">HOME</a>
+            <a href="#wall">THE WALL</a>
+            <a href="#submit">SUBMIT</a>
+        </div>
+    </nav>
+
+
+    <!-- HOMEPAGE -->
+
+    <div class="hero">
+
+        <div class="house-colours">
+            <span style="background-color:#D94B50;"></span>
+            <span style="background-color:#4C86C6;"></span>
+            <span style="background-color:#4C9A76;"></span>
+            <span style="background-color:#E7B94E;"></span>
+        </div>
+
+        <h1>THE BSJ WALL</h1>
+
+        <p>Better here than in the group chat.</p>
+
+        <p class="intro">
+            A wall for every BSJ story.
+            <br>
+            Your school. Your stories. Your space.
+        </p>
+
+        <a href="#wall" class="main-button">
+            EXPLORE THE WALL →
+        </a>
+
+    </div>
+
+
+    <!-- THE WALL -->
+
+    <section id="wall">
+
+        <div class="section-heading">
+            <h2>THE WALL</h2>
+            <p>Little moments. Big stories. All things BSJ.</p>
+        </div>
+
+      <div class="post-grid" id="postGrid">
+    <p id="wallMessage">Loading posts...</p>
+</div>
+
+        <div class="submit-box">
+
+            <form id="postForm">
+
+                <label for="category">Choose a category</label>
+
+                <select id="category" required>
+                    <option value="">Select a category</option>
+                    <option>School Life</option>
+                    <option>Friendship</option>
+                    <option>Confessions</option>
+                    <option>Random Thoughts</option>
+                    <option>Just for Fun</option>
+                </select>
+
+                <label for="message">Your message</label>
+
+                <textarea
+                    id="message"
+                    maxlength="500"
+                    placeholder="Write something..."
+                    required
+                ></textarea>
+
+                <button type="submit">SUBMIT POST</button>
+
+                <p class="notice">
+                    Please do not include names, private information,
+                    personal photos, or anything that could hurt another student.
+                    Posts must be reviewed before being shared.
+                </p>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+        THE BSJ WALL. · Made for the BSJ community.
+    </footer>
+
+
+   
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+    const SUPABASE_URL = "https://bixqojyzviynupfwuekc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_KEfxZqc1_URO_k9Ynl__yg_7ynQu6xM";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    const postForm = document.getElementById("postForm");
+    // LOAD APPROVED POSTS
+
+async function loadPosts() {
+    const postGrid = document.getElementById("postGrid");
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("submissions")
+            .select("category, message, created_at")
+            .eq("status", "approved")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        postGrid.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            postGrid.textContent = "No posts yet. Be the first to share!";
+            return;
+        }
+
+        data.forEach(post => {
+            const card = document.createElement("div");
+            card.className = "post";
+
+            const category = document.createElement("div");
+            category.className = "post-category";
+            category.textContent = post.category.toUpperCase();
+
+            const message = document.createElement("p");
+            message.textContent = post.message;
+
+            const author = document.createElement("small");
+            author.textContent = "Anonymous";
+
+            card.appendChild(category);
+            card.appendChild(message);
+            card.appendChild(author);
+
+            postGrid.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Error loading posts:", error);
+        postGrid.textContent = "Unable to load posts. Please try again later.";
+    }
+}
+
+loadPosts();
+// AUTO REFRESH EVERY 10 SECONDS
+setInterval(loadPosts, 1000);
+    const submitButton = postForm.querySelector("button[type='submit']");
+
+    postForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const category = document.getElementById("category").value;
+        const message = document.getElementById("message").value.trim();
+
+        if (!category || !message) {
+            alert("Please complete both fields.");
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "SUBMITTING...";
+
+        try {
+            const { error } = await supabaseClient
+                .from("submissions")
+                .insert([
+                    {
+                        category: category,
+                        message: message,
+                        status: "pending"
+                    }
+                ]);
+
+            if (error) throw error;
+
+            alert("Thank you! Your post has been submitted for review.");
+
+            postForm.reset();
+
+        } catch (error) {
+            console.error("Submission error:", error);
+            alert("Sorry, your post could not be submitted. Please try again.");
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "SUBMIT POST";
+        }
+    });
+</script>
+
+
+</body>
+</html>
