@@ -395,7 +395,7 @@ async function reviewPost(id, newStatus, expectedStatus = "pending") {
       : "Submission successfully approved!";
 
   await loadPosts(currentStatus);
-
+}
 
 document.querySelectorAll(".tabs button").forEach(button => {
   button.addEventListener("click", () => {
